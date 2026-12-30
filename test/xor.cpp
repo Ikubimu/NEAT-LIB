@@ -3,6 +3,7 @@
 using namespace std;
 
 #define POPULATION 100
+#define TARGET_FITNESS 3.9 // el maximo es 4.0
 
 
 double check_sol(double sol, double output)
@@ -36,7 +37,7 @@ int main()
             
             cout<<" fitness: "<<fitness<<" nodes: "<<XOR.get_num_nodes()<<" depth: "<<XOR.get_depth()<<endl;
             XOR.train_fitness(max(fitness, 0.0));
-            if(round(fitness) == 4.0)
+            if(fitness >= TARGET_FITNESS)
             {
                 is_done = true;
                 break;

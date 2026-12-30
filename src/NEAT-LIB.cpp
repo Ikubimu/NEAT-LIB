@@ -260,7 +260,8 @@ void neat::configure_species()
 void neat::train_fitness(double fitness)
 {
     pointer->set_fitness(fitness);
-    if(round(fitness) == 4.0)
+    // winner es siempre el mejor genoma visto, quien usa la libreria decide cuando parar
+    if(winner == nullptr || fitness > winner->get_fitness())
     {
         winner = std::make_unique<genome>(pointer, 1);
     }
