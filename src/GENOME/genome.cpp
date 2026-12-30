@@ -218,6 +218,16 @@ uint32_t genome::get_num_hidden()
     return num_hidden;
 }
 
+uint32_t genome::get_num_nodes()
+{
+    return nodes.size();
+}
+
+uint32_t genome::get_depth()
+{
+    return layers.size();
+}
+
 std::unordered_map<uint32_t, link>* genome::get_link_map()
 {
     return &links; 

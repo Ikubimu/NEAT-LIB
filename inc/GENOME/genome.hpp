@@ -32,6 +32,8 @@ class genome
     void new_node_link(genome* parent, link* n_link);
 
     uint32_t get_num_hidden();
+    uint32_t get_num_nodes();
+    uint32_t get_depth(); // numero de capas, contando entrada y salida
     std::unordered_map<uint32_t, link>* get_link_map();
     uint32_t get_inn_range();
     uint32_t get_links_size();

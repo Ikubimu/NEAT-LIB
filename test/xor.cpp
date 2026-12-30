@@ -34,7 +34,7 @@ int main()
                 fitness -= check_sol(sol[k], outputs[k]);
             }
             
-            cout<<" fitness: "<<fitness<<endl;
+            cout<<" fitness: "<<fitness<<" nodes: "<<XOR.get_num_nodes()<<" depth: "<<XOR.get_depth()<<endl;
             XOR.train_fitness(max(fitness, 0.0));
             if(round(fitness) == 4.0)
             {
@@ -53,6 +53,7 @@ int main()
         return 1;
     }
     cout<<"sol found"<<endl;
+    cout<<"nodes: "<<XOR.get_num_nodes()<<" depth: "<<XOR.get_depth()<<endl;
     for(uint32_t k=0; k<inputs.size(); k++)
     {
         outputs.clear();

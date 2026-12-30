@@ -284,6 +284,16 @@ void neat::train_fitness(double fitness)
     }
 }
 
+uint32_t neat::get_num_nodes()
+{
+    return pointer == nullptr ? 0 : pointer->get_num_nodes();
+}
+
+uint32_t neat::get_depth()
+{
+    return pointer == nullptr ? 0 : pointer->get_depth();
+}
+
 void neat::test_crosover()
 {
     uint32_t id_1 = rand_uint(num_population);

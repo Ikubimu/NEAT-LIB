@@ -14,6 +14,10 @@ class neat
     void train_fitness(double fitness);
     void test_crosover();
 
+    // datos del genoma elegido con set_genome (0 si no hay ninguno)
+    uint32_t get_num_nodes();
+    uint32_t get_depth();
+
     private:
     uint32_t num_population;
     uint32_t num_inputs;
