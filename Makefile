@@ -1,12 +1,33 @@
-CC = g++
+CXX = g++
+AR = ar
+CPPFLAGS += -Iinc
 
-SOURCES = main.cpp src/NEAT-LIB.cpp src/common.cpp src/GENOME/genome.cpp src/GENOME/node.cpp src/GENOME/link.cpp src/MATH/ranges.cpp src/MATH/functions.cpp src/SPECIATION/speciation.cpp src/SPECIATION/crossover.cpp
-EXEC = program
+BUILD = build
+LIB = $(BUILD)/libneat.a
+TEST = $(BUILD)/test_xor
 
-all: $(EXEC)
+SOURCES = $(wildcard src/*.cpp src/*/*.cpp)
+OBJECTS = $(SOURCES:%.cpp=$(BUILD)/%.o)
 
-$(EXEC): $(SOURCES)
-	$(CC) -o $@ $^
+all: $(LIB)
+
+$(LIB): $(OBJECTS)
+	rm -f $@
+	$(AR) rcs $@ $^
+
+$(BUILD)/%.o: %.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CPPFLAGS) $(CXXFLAGS) -MMD -MP -c $< -o $@
+
+$(TEST): $(BUILD)/test/xor.o $(LIB)
+	$(CXX) $(LDFLAGS) -o $@ $^
+
+test: $(TEST)
+	./$(TEST)
 
 clean:
-	rm -f $(EXEC)
+	rm -rf $(BUILD)
+
+-include $(OBJECTS:.o=.d) $(BUILD)/test/xor.d
+
+.PHONY: all test clean

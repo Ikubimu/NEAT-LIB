@@ -1,4 +1,4 @@
-#include "inc/NEAT-LIB.hpp"
+#include "NEAT-LIB.hpp"
 
 using namespace std;
 
