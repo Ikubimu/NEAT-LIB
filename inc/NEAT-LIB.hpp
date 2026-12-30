@@ -36,6 +36,6 @@ class neat
 
     std::vector<genome> population;
     genome* pointer;
-    genome* winner;
+    std::unique_ptr<genome> winner;
     speciation spc;
 };

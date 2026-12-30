@@ -9,7 +9,6 @@ spc(num_population, num_outputs, num_inputs, 6)
 {
     node_counter = num_outputs + num_inputs;
     pointer = nullptr;
-    winner = nullptr;
     for(uint32_t i=0; i<num_population; i++)
     {
         population.push_back(genome(num_inputs, num_outputs, i));
@@ -33,7 +32,7 @@ spc(num_population, num_outputs, num_inputs, 6)
 
 bool neat::set_genome(uint32_t genome_id)
 {
-    if(&population[genome_id] == nullptr) return false;
+    if(genome_id >= population.size()) return false;
 
     pointer = &population[genome_id];
     return true;
@@ -281,7 +280,7 @@ void neat::train_fitness(double fitness)
     pointer->set_fitness(fitness);
     if(round(fitness) == 4.0)
     {
-        winner = new genome(pointer, 1);
+        winner = std::make_unique<genome>(pointer, 1);
     }
 }
 

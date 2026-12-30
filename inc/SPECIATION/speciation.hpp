@@ -7,12 +7,12 @@
 #define C2 1.0
 #define C3 0.4
 
-typedef struct
+struct specie
 {
-    double avg_fitness, avg_adjfitness, sum_fitness;
-    uint32_t offspring;
+    double avg_fitness = 0, avg_adjfitness = 0, sum_fitness = 0;
+    uint32_t offspring = 0;
     std::vector<uint32_t> members;
-}specie;
+};
 
 class speciation
 {

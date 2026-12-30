@@ -45,8 +45,8 @@ genome cross_genome(genome* p1, genome* p2, uint32_t Id_pop, bool elitism)
     }
     else
     {
-        genome* principal = p1;
-        genome* secundary = p2;
+        principal = p1;
+        secundary = p2;
     }
     
     genome new_genome(principal, Id_pop);

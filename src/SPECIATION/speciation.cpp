@@ -2,7 +2,6 @@
 
 speciation::speciation(uint32_t num_population, uint32_t num_outputs, uint32_t num_inputs, uint32_t target)
 :
-population(population),
 num_population(num_population),
 num_outputs(num_outputs),
 num_inputs(num_inputs),
@@ -79,6 +78,11 @@ void speciation::set_adj_fitness()
     for(uint32_t i=0; i<species.size(); i++)
     {
         //std::cout<<(int)species[i].members.size()<<" "<<species[i].avg_adjfitness<<" "<<avg_total<<std::endl;
+        if(avg_total <= 0.0)
+        {
+            species[i].offspring = 0;
+            continue;
+        }
         species[i].offspring = (uint32_t)(((double)species[i].members.size()*species[i].avg_adjfitness)/avg_total);
     }
 }
@@ -132,7 +136,7 @@ double speciation::calculate_distance(genome* pivot, genome* ptr)
         {
             double w1 = link_ptr->weight;
             double w2 = it->second.weight;
-            weight_difference.push_back(abs((w1-w2)));
+            weight_difference.push_back(std::abs(w1-w2));
         }
         else if(inn_num > low_range) excess++;
         else disjoin++;
@@ -246,7 +250,7 @@ void speciation::rating_offspring_population(std::vector<genome> *new_population
         else
         {
             std::vector<fitness_rating> rating;
-            double mean, sum_prob = 0;
+            double mean = 0, sum_prob = 0;
             uint32_t size = species[i].members.size();
             for(uint32_t j=0; j<size; j++)
             {
@@ -291,7 +295,7 @@ void speciation::rating_offspring_population(std::vector<genome> *new_population
     int32_t less_size = num_population - new_population->size();
     if(less_size>0)
     {
-        for(uint32_t i=0; i<less_size; i++)
+        for(int32_t i=0; i<less_size; i++)
         {
             uint32_t rand_id_1 = rand_uint(num_population);
             uint32_t rand_id_2;

@@ -9,4 +9,6 @@
 #include <random>
 #include <chrono>
 #include <algorithm>
+#include <cmath>
+#include <memory>
 
