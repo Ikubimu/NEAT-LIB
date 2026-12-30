@@ -35,8 +35,7 @@ class neat
     void change_regular_weight(genome* target);
 
     std::unordered_map<std::string, uint32_t> innovation_map;
-    void add_key_link(uint32_t id_a, uint32_t id_b);
-    bool check_key_link(uint32_t id_a, uint32_t id_b);
+    uint32_t get_innovation(uint32_t id_a, uint32_t id_b);
 
     std::vector<genome> population;
     genome* pointer;

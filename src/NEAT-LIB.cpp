@@ -1,6 +1,6 @@
 #include "../inc/NEAT-LIB.hpp"
 
-#define PROB_NEW_NODE 30000 // sobre 1000000, un 3%
+#define PROB_NEW_NODE 10000 // sobre 1000000, un 1%
 #define MAX_WEIGHT 5.0      // los pesos se mueven en [-MAX_WEIGHT, MAX_WEIGHT]
 
 neat::neat(uint32_t num_population, uint32_t num_inputs, uint32_t num_outputs)
@@ -18,17 +18,12 @@ spc(num_population, num_outputs, num_inputs, 6)
     }
 
     link_counter = 0;
-    for(uint32_t i=0; i<num_inputs; i++)
+    for(uint32_t i=0; i<num_inputs; i++) id_inputs.push_back(num_outputs+i);
+
+    // mismo orden que en el constructor de genome, para que coincidan los numeros
+    for(uint32_t j=0; j<num_outputs; j++)
     {
-        id_inputs.push_back(num_outputs+i);
-        std::string in = std::to_string(num_outputs+i); 
-        for(uint32_t j=0; j<num_outputs; j++)
-        {
-            std::string out = std::to_string(j);
-            std::string key = out + "-" + in;
-            innovation_map.insert({key, link_counter});
-            link_counter++;
-        }
+        for(uint32_t i=0; i<num_inputs; i++) get_innovation(j, num_outputs+i);
     }
 }
 
@@ -164,9 +159,7 @@ void neat::create_node(genome* target)
 
 void neat::add_link(genome* target, uint32_t id_node_a, uint32_t id_node_b)
 {
-    target->new_link(id_node_a, id_node_b, link_counter);
-    add_key_link(id_node_a, id_node_b);
-    link_counter++;
+    target->new_link(id_node_a, id_node_b, get_innovation(id_node_a, id_node_b));
 }
 
 void neat::add_rand_link(genome* target)
@@ -183,7 +176,7 @@ void neat::add_rand_link(genome* target)
         
         if((id_a == id_b) || ((a->type == b->type) && (a->type != node::HIDDEN))) continue;
         
-        if(check_key_link(id_a, id_b) || (a->layer == b->layer)) continue;
+        if(target->has_link(id_a, id_b) || (a->layer == b->layer)) continue;
 
         if(a->layer > b->layer)
         {
@@ -197,35 +190,15 @@ void neat::add_rand_link(genome* target)
     }
 }
 
-void neat::add_key_link(uint32_t id_a, uint32_t id_b)
+// la misma conexion tiene siempre el mismo numero, aunque aparezca en genomas distintos
+uint32_t neat::get_innovation(uint32_t id_a, uint32_t id_b)
 {
-    if(id_a > id_b)
-    {
-        uint32_t aux = id_a;
-        id_a = id_b;
-        id_b = aux;
-    }
-    std::string key = std::to_string(id_a) + "-" + std::to_string(id_b);
-    innovation_map.insert({key, link_counter});
-}
-
-bool neat::check_key_link(uint32_t id_a, uint32_t id_b)
-{
-    if(id_a > id_b)
-    {
-        uint32_t aux = id_a;
-        id_a = id_b;
-        id_b = aux;
-    }
+    if(id_a > id_b) std::swap(id_a, id_b);
 
     std::string key = std::to_string(id_a) + "-" + std::to_string(id_b);
-    auto it = innovation_map.find(key);
-    if(it != innovation_map.end())
-    {
-        return true;
-    }
-
-    return false;
+    auto result = innovation_map.insert({key, link_counter});
+    if(result.second) link_counter++;
+    return result.first->second;
 }
 
 void neat::toggle_link(genome* target)

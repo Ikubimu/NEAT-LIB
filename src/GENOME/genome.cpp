@@ -166,10 +166,21 @@ void genome::new_node(uint32_t id_node, uint32_t layer)
 void genome::new_link(uint32_t node_in, uint32_t node_out, uint32_t innovation_num)
 {
     links.insert({innovation_num, link(node_in, node_out, innovation_num)});
-    inn_range = innovation_num;
+    inn_range = std::max(inn_range, innovation_num);
 
     node* target = find_for_key(&nodes, node_out);
     target->add_back_link(innovation_num);
+}
+
+// true si los dos nodos ya estan conectados, en cualquier sentido
+bool genome::has_link(uint32_t id_a, uint32_t id_b)
+{
+    for(const auto &pair : links)
+    {
+        const link &l = pair.second;
+        if((l.node_in == id_a && l.node_out == id_b) || (l.node_in == id_b && l.node_out == id_a)) return true;
+    }
+    return false;
 }
 
 void genome::delete_link(uint32_t innovation_num)

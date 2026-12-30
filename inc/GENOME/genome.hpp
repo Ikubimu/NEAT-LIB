@@ -29,6 +29,7 @@ class genome
     void new_node(uint32_t id_node, uint32_t layer);
     void new_link(uint32_t node_in, uint32_t node_out, uint32_t innovation_num);
     void delete_link(uint32_t innovation_num);
+    bool has_link(uint32_t id_a, uint32_t id_b);
     void new_node_link(genome* parent, link* n_link);
 
     uint32_t get_num_hidden();
