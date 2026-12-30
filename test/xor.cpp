@@ -47,13 +47,18 @@ int main()
         std::cout<<"over "<<(int)i<<std::endl;
         XOR.configure_species();
     }
+    if(!is_done)
+    {
+        cout<<"sol not found"<<endl;
+        return 1;
+    }
     cout<<"sol found"<<endl;
     for(uint32_t k=0; k<inputs.size(); k++)
     {
         outputs.clear();
         cout<<"inputs: "<<inputs[k][0]<<" "<<inputs[k][1]<<endl;
         XOR.predict(inputs[k], &outputs);
-        cout<<"Output: "<<outputs[k]<<endl;  
+        cout<<"Output: "<<outputs[0]<<endl;  
     }
     
     return 0;
