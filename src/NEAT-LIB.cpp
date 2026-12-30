@@ -1,5 +1,8 @@
 #include "../inc/NEAT-LIB.hpp"
 
+#define PROB_NEW_NODE 30000 // sobre 1000000, un 3%
+#define MAX_WEIGHT 5.0      // los pesos se mueven en [-MAX_WEIGHT, MAX_WEIGHT]
+
 neat::neat(uint32_t num_population, uint32_t num_inputs, uint32_t num_outputs)
 :
 num_population(num_population),
@@ -101,7 +104,7 @@ void neat::mutate()
 void neat::genome_mutation(genome* target)
 {
     uint32_t prob = rand_uint(1000000);
-    if(prob<100000) create_node(target);
+    if(prob<PROB_NEW_NODE) create_node(target);
 
     prob = rand_uint(1000000);
     if(prob<100000)add_rand_link(target);
@@ -137,6 +140,7 @@ void neat::create_node(genome* target)
     uint32_t target_id = target->get_rand_id_link();
     link* target_link = target->get_link_by_id(target_id);
 
+    double old_weight = target_link->weight;
     uint32_t link_node_in = target_link->node_in;
     uint32_t link_node_out = target_link->node_out;
 
@@ -146,8 +150,13 @@ void neat::create_node(genome* target)
     target->new_node(node_counter, (uint32_t)(layer+1));
     if(layer+1 == node_out->layer) target->propagate_layer(layer+1);
     target->add_layer_id(layer+1, node_counter);
+    // entrada con peso 1 y salida con el peso antiguo, asi la red apenas cambia al crecer
+    uint32_t link_out = link_counter;
     add_link(target, node_counter, link_node_out);
+    target->get_link_by_id(link_out)->weight = old_weight;
+    uint32_t link_in = link_counter;
     add_link(target, link_node_in, node_counter);
+    target->get_link_by_id(link_in)->weight = 1.0;
 
     target->delete_link(target_id);
     node_counter++;
@@ -232,7 +241,7 @@ void neat::change_rand_weight(genome* target)
     uint32_t target_id = target->get_rand_id_link();
     link* target_link = target->get_link_by_id(target_id);
 
-    target_link->weight = rand_double(-1.0, 1.0);
+    target_link->weight = rand_double(-MAX_WEIGHT, MAX_WEIGHT);
 }
 
 void neat::change_regular_weight(genome* target)
@@ -243,7 +252,7 @@ void neat::change_regular_weight(genome* target)
     double value = rand_double(-0.5, 0.5);
     double weight = target_link->weight + value;
 
-    if(weight < -1.0 || weight > 1.0)
+    if(weight < -MAX_WEIGHT || weight > MAX_WEIGHT)
     {
         weight += (-2.0)*value;
     }
