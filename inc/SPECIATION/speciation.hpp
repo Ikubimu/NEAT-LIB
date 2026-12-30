@@ -12,6 +12,7 @@ struct specie
     double avg_fitness = 0, avg_adjfitness = 0, sum_fitness = 0;
     uint32_t offspring = 0;
     std::vector<uint32_t> members;
+    uint32_t best = 0; // id del miembro con mas fitness
 };
 
 class speciation
@@ -35,6 +36,7 @@ class speciation
     void rating_offspring_population(std::vector<genome> *new_population);
     void rand_offspring_population(std::vector<genome> *new_population);
     void set_new_threshold();
+    void ensure_best_offspring();
 };
 
 double calculate_mean(std::vector<double> *v);

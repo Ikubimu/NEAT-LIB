@@ -6,11 +6,14 @@
 
 uint32_t select_genome(std::vector<fitness_rating> *prob, double sum)
 {
+    // sin diferencias de fitness todos tienen la misma probabilidad
+    if(sum <= 0.0) return rand_uint(prob->size());
     double rand = rand_double(0.0, sum);
     //std::cout<<"binary search "<<rand<<std::endl;
-    return binary_search(prob, 0, prob->size()-1, rand);
+    return binary_search(prob, 0, prob->size(), rand);
 }
 
+// busca en [ini, end), end no esta incluido
 uint32_t binary_search(std::vector<fitness_rating> *prob, uint32_t ini, uint32_t end, double rand)
 {
     uint32_t pivot = (end+ini)/2;
@@ -32,7 +35,7 @@ genome cross_genome(genome* p1, genome* p2, uint32_t Id_pop, bool elitism)
     genome* secundary;
     if(elitism)
     {
-        if(p1->get_adj_fitness() > p2->get_adj_fitness())
+        if(p1->get_fitness() > p2->get_fitness())
         {
             principal = p1;
             secundary = p2;

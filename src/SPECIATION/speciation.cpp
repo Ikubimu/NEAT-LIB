@@ -54,6 +54,7 @@ void speciation::set_adj_fitness()
     {
         double avg=0;
         species[i].sum_fitness = 0;
+        species[i].best = species[i].members[0];
         for(uint32_t j=0; j<species[i].members.size(); j++)
         {
             uint32_t id = species[i].members[j];
@@ -66,6 +67,7 @@ void speciation::set_adj_fitness()
             species[i].sum_fitness += target->get_fitness();
 
             target->set_adj_fitness(adjfit);
+            if(target->get_fitness() > (*population)[species[i].best].get_fitness()) species[i].best = id;
         }
 
         species[i].avg_fitness = species[i].sum_fitness / (double) species[i].members.size();
@@ -85,23 +87,28 @@ void speciation::set_adj_fitness()
         }
         species[i].offspring = (uint32_t)(((double)species[i].members.size()*species[i].avg_adjfitness)/avg_total);
     }
+    ensure_best_offspring();
+}
+
+// el mejor genoma de la poblacion siempre debe tener sitio en la siguiente generacion
+void speciation::ensure_best_offspring()
+{
+    uint32_t best = 0, largest = 0, total = 0;
+    for(uint32_t i=0; i<species.size(); i++)
+    {
+        if((*population)[species[i].best].get_fitness() > (*population)[species[best].best].get_fitness()) best = i;
+        if(species[i].offspring > species[largest].offspring) largest = i;
+        total += species[i].offspring;
+    }
+    if(species[best].offspring > 0) return;
+    if(total >= num_population) species[largest].offspring--;
+    species[best].offspring = 1;
 }
 
 double speciation::calculate_adj_fitness(uint32_t ind_id, uint32_t specie_id)
 {
-    genome pivot = (*population)[ind_id];
-    double fit = pivot.get_fitness();
-    double sum = 0.0001;
-    for(uint32_t i=0; i<species[specie_id].members.size(); i++)
-    {
-        uint32_t id = species[specie_id].members[i];
-        if(id == ind_id) continue;
-
-        sum += sinh(calculate_distance(&pivot, &(*population)[id]));
-        //std::cout<<sum<<std::endl;
-    }
-    //std::cout<<fit<<" "<<sum<<std::endl;
-    return fit/sum;
+    double fit = (*population)[ind_id].get_fitness();
+    return fit/(double)species[specie_id].members.size();
 }
 
 double speciation::calculate_distance(genome* pivot, genome* ptr)
@@ -230,21 +237,30 @@ void speciation::rand_offspring_population(std::vector<genome> *new_population)
 
 void speciation::rating_offspring_population(std::vector<genome> *new_population)
 {
+    uint32_t best = 0;
+    for(uint32_t i=1; i<species.size(); i++)
+    {
+        if((*population)[species[i].best].get_fitness() > (*population)[species[best].best].get_fitness()) best = i;
+    }
+
     for(uint32_t i=0; i<species.size(); i++)
     {
+        // con un solo hijo solo se conserva el mejor global, si no la especie no evolucionaria
+        uint32_t elites = (species[i].offspring > 1 || (i == best && species[i].offspring > 0)) ? 1 : 0;
+        if(elites)
+        {
+            new_population->push_back(genome(&(*population)[species[i].best], new_population->size()));
+            new_population->back().elite = true;
+        }
+
         if(species[i].members.size()==1)
         {
             uint32_t id = species[i].members[0];
             genome *p1 = &(*population)[id];
-            for(uint32_t j=0; j<species[i].offspring; j++)
+            for(uint32_t j=elites; j<species[i].offspring; j++)
             {
-                uint32_t rand_id;
-                do
-                {
-                rand_id = rand_uint(num_population);
-                }while(id == rand_id);
-                genome *p2 = &(*population)[rand_id];
-                new_population->push_back(cross_genome(p1, p2, new_population->size()));
+                // sin pareja en su especie: se clona y luego muta
+                new_population->push_back(genome(p1, new_population->size()));
             }
         }
         else
@@ -273,7 +289,7 @@ void speciation::rating_offspring_population(std::vector<genome> *new_population
             }
             rating[0].prob = 0;
 
-            for(uint32_t j=0; j<species[i].offspring; j++)
+            for(uint32_t j=elites; j<species[i].offspring; j++)
             {
                 uint32_t id_1, id_2;
                 id_1 = species[i].members[select_genome(&rating, sum_prob)];

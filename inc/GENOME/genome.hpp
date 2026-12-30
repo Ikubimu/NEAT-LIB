@@ -11,6 +11,7 @@ class genome
     genome() = default;
 
     uint32_t Id_pop;
+    bool elite = false; // los elite pasan de generacion sin mutar
     void set_input(uint32_t id_node, double input);
     void step_forward(std::vector<double> *outputs);
     void reset_all();

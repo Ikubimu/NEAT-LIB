@@ -94,7 +94,7 @@ void neat::mutate()
     for(uint32_t i=0; i<num_population; i++)
     {
         ptr = &population[i];
-        genome_mutation(ptr);
+        if(!ptr->elite) genome_mutation(ptr);
     }
 }
 
